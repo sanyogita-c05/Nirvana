@@ -17,6 +17,7 @@ import {
 import { customers as customerData } from "../../data/customers";
 import AddCustomer from "./AddCustomer";
 import EditCustomer from "./EditCustomer";
+import ViewCustomer from "./ViewCustomer";
 import "./customerdetails.css";
 
 const accents = [
@@ -49,6 +50,9 @@ function CustomerDetailsContent() {
   // Edit customer states
   const [showEditCustomer, setShowEditCustomer] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+
+  // View customer state
+  const [viewingCustomer, setViewingCustomer] = useState(null);
 
   // Dynamic filter options
   const locations = [
@@ -138,6 +142,22 @@ function CustomerDetailsContent() {
 
     setCustomers((prev) => [newCustomer, ...prev]);
     setShowAddCustomer(false);
+  };
+
+  // Open View Customer modal
+  const handleViewClick = (customer) => {
+    const parts = (customer.location || "").split(",");
+
+    setViewingCustomer({
+      ...customer,
+      fullName: customer.name || "",
+      gender:
+        customer.gender === "Not specified" ? "" : customer.gender || "",
+      city: parts[0] ? parts[0].trim() : "",
+      state: parts.slice(1).join(",").trim(),
+      ageGroup:
+        customer.ageGroup === "Not specified" ? "" : customer.ageGroup || "",
+    });
   };
 
   // Open Edit Customer modal
@@ -434,11 +454,7 @@ function CustomerDetailsContent() {
                   <button
                     type="button"
                     className="view"
-                    onClick={() =>
-                      window.alert(
-                        `Customer: ${c.name}\nPhone: ${c.phone}\nEmail: ${c.email}`
-                      )
-                    }
+                    onClick={() => handleViewClick(c)}
                   >
                     <Eye size={16} />
                     View
@@ -479,6 +495,18 @@ function CustomerDetailsContent() {
         <AddCustomer
           onClose={() => setShowAddCustomer(false)}
           onSave={handleAddCustomer}
+        />
+      )}
+
+      {/* View Customer Modal */}
+      {viewingCustomer && (
+        <ViewCustomer
+          customer={viewingCustomer}
+          onClose={() => setViewingCustomer(null)}
+          onEdit={(c) => {
+            setViewingCustomer(null);
+            handleEditClick(c);
+          }}
         />
       )}
 
