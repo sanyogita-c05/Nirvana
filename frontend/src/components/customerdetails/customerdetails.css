@@ -1,0 +1,641 @@
+
+/* =========================================
+   ARTISANSUITE - CUSTOMER DETAILS
+   ========================================= */
+
+/* ===== Main Layout ===== */
+
+.cd-layout {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #fff6ed;
+  position: relative;
+}
+
+/* Fixed Sidebar */
+
+.cd-sidebar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px !important;
+  min-width: 280px;
+  height: 100vh !important;
+  flex-shrink: 0;
+  z-index: 100;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Main Content */
+
+.cd-main {
+  display: block;
+  position: relative;
+  margin-left: 280px !important;
+  width: calc(100% - 280px);
+  min-width: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fff6ed;
+}
+
+/* Topbar */
+
+.cd-topbar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background: #fffaf5;
+}
+
+/* ===== Page ===== */
+
+.cd-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 36px 40px;
+  margin: 0;
+  color: #2d2420;
+  background: #fff6ed;
+}
+
+.cd-page * {
+  box-sizing: border-box;
+}
+
+/* ===== Header ===== */
+
+.cd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.cd-header-left {
+  flex: 1;
+  min-width: 180px;
+}
+
+.cd-header h1 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 36px;
+  color: #38251e;
+}
+
+.cd-header p {
+  margin: 0;
+  font-size: 15px;
+  color: #806c60;
+}
+
+/* Header Actions */
+
+.cd-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Total Customers */
+
+.cd-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #fbe7dc;
+}
+
+.cd-total strong {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  line-height: 1.2;
+  color: #b94e43;
+}
+
+.cd-total span {
+  font-size: 12px;
+  color: #806c60;
+}
+
+/* ===== Export Sheet Button ===== */
+
+.cd-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 19px;
+  border: 1px solid #eadbd0;
+  border-radius: 13px;
+  background: #fffdfa;
+  color: #72574a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.cd-export-btn:hover {
+  background: #fbe9df;
+  border-color: #e9b7a8;
+  color: #bd594c;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(80, 50, 30, 0.06);
+}
+
+/* ===== Add Customer Button ===== */
+
+.cd-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 22px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #e84968, #ff803e);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 5px 14px rgba(232, 73, 104, 0.15);
+  transition: all 0.2s ease;
+}
+
+.cd-add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(232, 73, 104, 0.25);
+}
+
+/* ===== Statistics ===== */
+
+.cd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.cd-stat {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 22px;
+  transition: transform 0.2s ease;
+}
+
+.cd-stat:hover {
+  transform: translateY(-3px);
+}
+
+.cd-stat.peach {
+  background: #fde0d3;
+}
+
+.cd-stat.lilac {
+  background: #e7ddf3;
+}
+
+.cd-stat.mint {
+  background: #d8eee2;
+}
+
+.cd-stat.sand {
+  background: #fbe7a8;
+}
+
+.cd-stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.cd-stat-content {
+  min-width: 0;
+}
+
+.cd-stat h4 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #392921;
+}
+
+.cd-stat-value {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #30221d;
+}
+
+.cd-stat p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #76645a;
+}
+
+/* ===== Filters ===== */
+
+.cd-filters {
+  padding: 28px;
+  margin-bottom: 34px;
+  border: 1px solid #efe2d7;
+  border-radius: 24px;
+  background: #fffdfa;
+  box-shadow: 0 4px 15px rgba(80, 50, 30, 0.025);
+}
+
+.cd-filters h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  color: #392820;
+}
+
+.cd-filters > p {
+  margin: 6px 0 22px;
+  font-size: 14px;
+  color: #806c60;
+}
+
+.cd-filter-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 16px;
+  align-items: end;
+}
+
+.cd-filter-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #49372e;
+}
+
+.cd-filter-row select,
+.cd-search {
+  width: 100%;
+  height: 54px;
+  border: 1px solid #e8d9ce;
+  border-radius: 13px;
+  background: white;
+  font-size: 14px;
+  color: #44352e;
+}
+
+.cd-filter-row select {
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.cd-filter-row select:focus,
+.cd-search:focus-within {
+  outline: none;
+  border-color: #e77b75;
+  box-shadow: 0 0 0 3px rgba(231, 123, 117, 0.12);
+}
+
+.cd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  color: #927e72;
+}
+
+.cd-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+}
+
+.cd-search input::placeholder {
+  color: #99877c;
+}
+
+/* ===== Customer Directory ===== */
+
+.cd-directory {
+  width: 100%;
+}
+
+.cd-dir-title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 28px;
+  color: #392820;
+}
+
+.cd-dir-sub {
+  margin: 6px 0 20px;
+  font-size: 14px;
+  color: #806c60;
+}
+
+.cd-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* ===== Customer Cards ===== */
+
+.cd-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #efe5dc;
+  border-top: 6px solid var(--accent);
+  border-radius: 22px;
+  background: #fffdfa;
+  box-shadow: 0 6px 18px rgba(80, 50, 30, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cd-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 25px rgba(80, 50, 30, 0.1);
+}
+
+.cd-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.cd-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: var(--accent);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cd-card-heading {
+  min-width: 0;
+}
+
+.cd-card h3 {
+  margin: 0 0 5px;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  color: #392820;
+  overflow-wrap: anywhere;
+}
+
+.cd-loc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: #806c60;
+}
+
+.cd-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #57463c;
+  overflow-wrap: anywhere;
+}
+
+.cd-contact span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cd-contact svg {
+  flex-shrink: 0;
+  color: #c65b53;
+}
+
+/* ===== Customer Information ===== */
+
+.cd-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 15px;
+  margin: 18px 0;
+  border-radius: 15px;
+  background: #faf3ec;
+}
+
+.cd-meta small {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #927e72;
+}
+
+.cd-meta strong {
+  font-size: 14px;
+  color: #49372e;
+}
+
+/* ===== Action Buttons ===== */
+
+.cd-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding-top: 14px;
+  border-top: 1px solid #efe5dc;
+}
+
+.cd-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #7a3b34;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cd-actions button.view {
+  background: #fae3dd;
+}
+
+.cd-actions button:hover {
+  background: #f5d3cb;
+}
+
+/* ===== Empty State ===== */
+
+.cd-empty {
+  padding: 45px 15px;
+  text-align: center;
+  border-radius: 18px;
+  background: #fffdfa;
+  color: #806c60;
+  font-size: 15px;
+}
+
+/* ===== Scrollbar ===== */
+
+.cd-main::-webkit-scrollbar {
+  width: 7px;
+}
+
+.cd-main::-webkit-scrollbar-thumb {
+  background: #ddc5b5;
+  border-radius: 10px;
+}
+
+.cd-main::-webkit-scrollbar-track {
+  background: #fff6ed;
+}
+
+/* ===== Tablet Responsive ===== */
+
+@media (max-width: 1200px) {
+  .cd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cd-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== Small Laptop ===== */
+
+@media (max-width: 900px) {
+  .cd-sidebar {
+    width: 240px !important;
+    min-width: 240px;
+  }
+
+  .cd-main {
+    margin-left: 240px !important;
+    width: calc(100% - 240px);
+  }
+
+  .cd-page {
+    padding: 20px;
+  }
+
+  .cd-header h1 {
+    font-size: 30px;
+  }
+
+  .cd-header-right {
+    justify-content: flex-start;
+  }
+}
+
+/* ===== Mobile ===== */
+
+@media (max-width: 600px) {
+  .cd-sidebar {
+    display: none;
+  }
+
+  .cd-main {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .cd-page {
+    padding: 16px;
+  }
+
+  .cd-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cd-header-right {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 9px;
+  }
+
+  .cd-total {
+    min-width: 95px;
+  }
+
+  .cd-export-btn,
+  .cd-add-btn {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+
+  .cd-stats,
+  .cd-grid,
+  .cd-filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-filters {
+    padding: 20px;
+  }
+
+  .cd-card {
+    padding: 18px;
+  }
+
+  .cd-actions button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+
+  .cd-header h1 {
+    font-size: 28px;
+  }
+}

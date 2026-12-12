@@ -25,6 +25,7 @@ import HowItWorks from "./pages/HowItWorks";
 import Contact from "./pages/Contact";
 
 import ProtectedRoute from "./components/layout/ProtectedRoute";
+import CustomerDetails from "./pages/CustomerDetails";
 
 function LicenseRedirector() {
   const navigate = useNavigate();
@@ -178,6 +179,16 @@ function App() {
           element={
             <ProtectedRoute>
               <CustomerView />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ADDED: Customer Details page */}
+        <Route
+          path="/customer-details"
+          element={
+            <ProtectedRoute>
+              <CustomerDetails />
             </ProtectedRoute>
           }
         />

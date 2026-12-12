@@ -1,0 +1,533 @@
+/* ==============================
+   OVERLAY
+============================== */
+
+.ec-overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(45, 35, 28, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding: 20px;
+  z-index: 9999;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+}
+
+/* ==============================
+   MODAL
+============================== */
+
+.ec-modal {
+  width: 100%;
+  max-width: 720px;
+
+  height: auto;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+
+  background: #fffaf4;
+  border-radius: 18px;
+
+  box-shadow: 0 15px 50px rgba(40, 25, 15, 0.2);
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  animation: ec-appear 0.25s ease;
+}
+
+@keyframes ec-appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* IMPORTANT: FORM FLEX FIX */
+
+.ec-modal > form {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  min-height: 0;
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+/* ==============================
+   HEADER
+============================== */
+
+.ec-header {
+  padding: 22px 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: #f8e9d9;
+  border-bottom: 1px solid #ead8c6;
+
+  flex: 0 0 auto;
+}
+
+.ec-header h2 {
+  margin: 0;
+
+  color: #5b392b;
+
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.ec-header p {
+  margin: 5px 0 0;
+
+  color: #947766;
+
+  font-size: 13px;
+}
+
+.ec-close {
+  width: 36px;
+  height: 36px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #fff7ef;
+  color: #76513e;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+
+  flex-shrink: 0;
+}
+
+.ec-close:hover {
+  background: #f2d7c3;
+  color: #a34e36;
+}
+
+/* ==============================
+   SCROLLABLE BODY
+============================== */
+
+.ec-body {
+  padding: 24px 26px;
+
+  /* FIX: was "1 1 0" which made the body count as zero height
+     when the modal sized itself, collapsing it to a sliver. */
+  flex: 1 1 auto;
+
+  min-height: 0;
+  min-width: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior-y: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c98767 #fff0e5;
+}
+
+/* Chrome, Edge and Safari scrollbar */
+
+.ec-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.ec-body::-webkit-scrollbar-track {
+  background: #fff0e5;
+  border-radius: 10px;
+}
+
+.ec-body::-webkit-scrollbar-thumb {
+  background: #c98767;
+  border-radius: 10px;
+}
+
+.ec-body::-webkit-scrollbar-thumb:hover {
+  background: #a96447;
+}
+
+/* ==============================
+   SECTION HEADING
+============================== */
+
+.ec-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-bottom: 17px;
+
+  color: #b56b4b;
+}
+
+.ec-section-title h3 {
+  margin: 0;
+
+  font-size: 16px;
+
+  color: #654637;
+
+  font-weight: 650;
+}
+
+/* ==============================
+   GRID
+============================== */
+
+.ec-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 17px;
+}
+
+.ec-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.ec-full {
+  grid-column: 1 / -1;
+}
+
+/* ==============================
+   LABELS
+============================== */
+
+.ec-field label {
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #755544;
+}
+
+/* ==============================
+   INPUTS
+============================== */
+
+.ec-field input,
+.ec-field select,
+.ec-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid #e7d4c3;
+  border-radius: 9px;
+
+  background: #fffdf9;
+  color: #49372e;
+
+  font-size: 13px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition: 0.2s;
+}
+
+.ec-field input,
+.ec-field select {
+  min-height: 42px;
+}
+
+.ec-field textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+.ec-field input::placeholder,
+.ec-field textarea::placeholder {
+  color: #b7a396;
+}
+
+.ec-field input:focus,
+.ec-field select:focus,
+.ec-field textarea:focus {
+  border-color: #c98767;
+
+  box-shadow: 0 0 0 3px rgba(201, 135, 103, 0.12);
+}
+
+/* ==============================
+   INPUT WITH ICON
+============================== */
+
+.ec-input-icon {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+}
+
+.ec-input-icon > svg {
+  position: absolute;
+
+  left: 12px;
+
+  color: #b18b75;
+
+  pointer-events: none;
+}
+
+.ec-input-icon input {
+  padding-left: 38px;
+}
+
+/* ==============================
+   DIVIDER
+============================== */
+
+.ec-divider {
+  height: 1px;
+
+  background: #eddfd2;
+
+  margin: 24px 0;
+}
+
+/* ==============================
+   SPECIAL OCCASIONS
+============================== */
+
+.ec-hint {
+  margin: -8px 0 16px;
+
+  color: #9a8373;
+
+  font-size: 12px;
+}
+
+.ec-occasion {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+
+  align-items: end;
+
+  gap: 12px;
+
+  padding: 14px;
+  margin-bottom: 12px;
+
+  border: 1px solid #eddfd2;
+  border-radius: 12px;
+
+  background: #fff6ed;
+}
+
+.ec-remove {
+  height: 40px;
+  width: 38px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #fbe6df;
+  color: #bd654f;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.2s;
+}
+
+.ec-remove:hover {
+  background: #f5d1c6;
+}
+
+.ec-add-occasion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 9px 13px;
+
+  border: 1px dashed #cb9275;
+  border-radius: 8px;
+
+  background: #fff8f1;
+  color: #a96447;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.ec-add-occasion:hover {
+  background: #f8e9dc;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.ec-footer {
+  padding: 17px 26px;
+
+  border-top: 1px solid #eadfd5;
+
+  background: #fff7ef;
+
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  flex: 0 0 auto;
+}
+
+.ec-footer button {
+  min-height: 42px;
+
+  padding: 10px 19px;
+
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  transition: 0.2s;
+}
+
+.ec-cancel {
+  border: 1px solid #dfcabb;
+
+  background: #fffdf9;
+  color: #765744;
+}
+
+.ec-cancel:hover {
+  background: #f5e8dc;
+}
+
+.ec-save {
+  border: none;
+
+  background: #b96f50;
+  color: white;
+}
+
+.ec-save:hover {
+  background: #a45b40;
+
+  transform: translateY(-1px);
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 600px) {
+
+  .ec-overlay {
+    padding: 10px;
+
+    align-items: flex-start;
+  }
+
+  .ec-modal {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+
+    border-radius: 14px;
+  }
+
+  .ec-header {
+    padding: 17px;
+  }
+
+  .ec-header h2 {
+    font-size: 20px;
+  }
+
+  .ec-body {
+    padding: 19px 16px;
+
+    min-height: 0;
+  }
+
+  .ec-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .ec-full {
+    grid-column: auto;
+  }
+
+  .ec-occasion {
+    grid-template-columns: 1fr;
+  }
+
+  .ec-remove {
+    width: 100%;
+  }
+
+  .ec-footer {
+    padding: 14px 16px;
+  }
+
+  .ec-footer button {
+    flex: 1;
+
+    padding: 10px;
+  }
+}
