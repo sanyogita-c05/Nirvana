@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Users,
   Sparkles,
@@ -14,7 +14,13 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 
-import { customers as customerData } from "../../data/customers";
+// import { customers as customerData } from "../../data/customers";
+import {
+  getCustomers,
+  createCustomer,
+  updateCustomer,
+  deleteCustomer,
+} from "../../api/customerApi";
 import AddCustomer from "./AddCustomer";
 import EditCustomer from "./EditCustomer";
 import ViewCustomer from "./ViewCustomer";
@@ -38,8 +44,83 @@ const getInitials = (name = "") =>
     .slice(0, 2)
     .toUpperCase();
 
+    const NEW_CUSTOMER_DAYS = 30;
+
+// "2022-03-12T00:00:00.000Z" -> "2022-03-12" (what <input type="date"> needs)
+const toDateInput = (value) => (value ? String(value).slice(0, 10) : "");
+
+const getAgeGroup = (dateOfBirth) => {
+  if (!dateOfBirth) return "";
+
+  const dob = new Date(dateOfBirth);
+  if (isNaN(dob.getTime())) return "";
+
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+
+  const hadBirthdayThisYear =
+    today.getMonth() > dob.getMonth() ||
+    (today.getMonth() === dob.getMonth() && today.getDate() >= dob.getDate());
+
+  if (!hadBirthdayThisYear) age -= 1;
+
+  if (age < 18) return "Under 18";
+  if (age <= 24) return "18-24";
+  if (age <= 34) return "25-34";
+  if (age <= 44) return "35-44";
+  if (age <= 54) return "45-54";
+  return "55+";
+};
+
+// Turns a customer from the API into the shape these pages use
+const toUiCustomer = (c) => {
+  const created = new Date(c.createdAt);
+
+  return {
+    ...c,
+    id: c._id,
+    fullName: c.name,
+    location: [c.city, c.state].filter(Boolean).join(", "),
+    ageGroup: getAgeGroup(c.dateOfBirth),
+    since: created.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+    isNew:
+      Date.now() - created.getTime() < NEW_CUSTOMER_DAYS * 24 * 60 * 60 * 1000,
+    dateOfBirth: toDateInput(c.dateOfBirth),
+    specialOccasions: (c.specialOccasions || []).map((o) => ({
+      ...o,
+      date: toDateInput(o.date),
+    })),
+  };
+};
+
+// Builds the request body the backend expects from Add / Edit form data
+const toApiPayload = (data) => ({
+  name: data.fullName,
+  phone: data.phone,
+  email: data.email || "",
+  gender: data.gender || "",
+  dateOfBirth: data.dateOfBirth || null,
+  city: data.city || "",
+  state: data.state || "",
+  pincode: data.pincode || "",
+  notes: data.notes || "",
+  specialOccasions: (data.specialOccasions || []).map(
+    ({ type, name, date }) => ({ type, name, date })
+  ),
+});
+
+const getErrorMessage = (err, fallback) =>
+  err.response?.data?.message || fallback;
+
 function CustomerDetailsContent() {
-  const [customers, setCustomers] = useState(customerData);
+  // const [customers, setCustomers] = useState(customerData);
+  const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("all");
   const [ageGroup, setAgeGroup] = useState("all");
@@ -53,6 +134,16 @@ function CustomerDetailsContent() {
 
   // View customer state
   const [viewingCustomer, setViewingCustomer] = useState(null);
+
+    // Load customers from the backend
+  useEffect(() => {
+    getCustomers()
+      .then((res) => setCustomers(res.data.data.map(toUiCustomer)))
+      .catch((err) =>
+        setLoadError(getErrorMessage(err, "Failed to load customers."))
+      )
+      .finally(() => setLoading(false));
+  }, []);
 
   // Dynamic filter options
   const locations = [
@@ -102,125 +193,174 @@ function CustomerDetailsContent() {
     });
   }, [customers, search, location, ageGroup, gender]);
 
-  // Delete customer
-  const handleDelete = (id) => {
-    if (
-      window.confirm(
-        "Are you sure you want to delete this customer?"
-      )
-    ) {
-      setCustomers((prev) =>
-        prev.filter((customer) => customer.id !== id)
-      );
+  // // Delete customer
+  // const handleDelete = (id) => {
+  //   if (
+  //     window.confirm(
+  //       "Are you sure you want to delete this customer?"
+  //     )
+  //   ) {
+  //     setCustomers((prev) =>
+  //       prev.filter((customer) => customer.id !== id)
+  //     );
+  //   }
+  // };
+
+  // // Add customer from AddCustomer form
+  // const handleAddCustomer = (data) => {
+  //   const newCustomer = {
+  //     id: Date.now(),
+  //     name: data.fullName,
+  //     phone: data.phone,
+  //     email: data.email || "",
+  //     gender: data.gender || "Not specified",
+
+  //     location:
+  //       [data.city, data.state]
+  //         .filter(Boolean)
+  //         .join(", ") || "Not specified",
+
+  //     ageGroup: "Not specified",
+  //     since: new Date().getFullYear().toString(),
+  //     segment: "New",
+  //     isNew: true,
+
+  //     dateOfBirth: data.dateOfBirth || "",
+  //     pincode: data.pincode || "",
+  //     notes: data.notes || "",
+  //     specialOccasions: data.specialOccasions || [],
+  //   };
+
+  //   setCustomers((prev) => [newCustomer, ...prev]);
+  //   setShowAddCustomer(false);
+  // };
+
+  // // Open View Customer modal
+  // const handleViewClick = (customer) => {
+  //   const parts = (customer.location || "").split(",");
+
+  //   setViewingCustomer({
+  //     ...customer,
+  //     fullName: customer.name || "",
+  //     gender:
+  //       customer.gender === "Not specified" ? "" : customer.gender || "",
+  //     city: parts[0] ? parts[0].trim() : "",
+  //     state: parts.slice(1).join(",").trim(),
+  //     ageGroup:
+  //       customer.ageGroup === "Not specified" ? "" : customer.ageGroup || "",
+  //   });
+  // };
+
+  // // Open Edit Customer modal
+  // const handleEditClick = (customer) => {
+  //   setSelectedCustomer({
+  //     ...customer,
+
+  //     // Convert existing customer data into EditCustomer form fields
+  //     fullName: customer.name || "",
+  //     phone: customer.phone || "",
+  //     email: customer.email || "",
+  //     gender:
+  //       customer.gender === "Not specified"
+  //         ? ""
+  //         : customer.gender || "",
+
+  //     city: customer.location
+  //       ? customer.location.split(",")[0].trim()
+  //       : "",
+
+  //     state: customer.location
+  //       ? customer.location.split(",").slice(1).join(",").trim()
+  //       : "",
+
+  //     dateOfBirth: customer.dateOfBirth || "",
+  //     pincode: customer.pincode || "",
+  //     notes: customer.notes || "",
+  //     specialOccasions: customer.specialOccasions || [],
+  //   });
+
+  //   setShowEditCustomer(true);
+  // };
+
+  // // Save edited customer details
+  // const handleEditCustomer = (data) => {
+  //   setCustomers((prev) =>
+  //     prev.map((customer) =>
+  //       customer.id === selectedCustomer.id
+  //         ? {
+  //             ...customer,
+
+  //             // Update customer information
+  //             name: data.fullName,
+  //             phone: data.phone,
+  //             email: data.email || "",
+  //             gender: data.gender || "Not specified",
+
+  //             location:
+  //               [data.city, data.state]
+  //                 .filter(Boolean)
+  //                 .join(", ") || "Not specified",
+
+  //             dateOfBirth: data.dateOfBirth || "",
+  //             pincode: data.pincode || "",
+  //             notes: data.notes || "",
+  //             specialOccasions: data.specialOccasions || [],
+  //           }
+  //         : customer
+  //     )
+  //   );
+
+  //   setShowEditCustomer(false);
+  //   setSelectedCustomer(null);
+  // };
+
+    // Delete customer
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this customer?")) {
+      return;
+    }
+
+    try {
+      await deleteCustomer(id);
+      setCustomers((prev) => prev.filter((customer) => customer.id !== id));
+    } catch (err) {
+      window.alert(getErrorMessage(err, "Failed to delete customer."));
     }
   };
 
-  // Add customer from AddCustomer form
-  const handleAddCustomer = (data) => {
-    const newCustomer = {
-      id: Date.now(),
-      name: data.fullName,
-      phone: data.phone,
-      email: data.email || "",
-      gender: data.gender || "Not specified",
-
-      location:
-        [data.city, data.state]
-          .filter(Boolean)
-          .join(", ") || "Not specified",
-
-      ageGroup: "Not specified",
-      since: new Date().getFullYear().toString(),
-      segment: "New",
-      isNew: true,
-
-      dateOfBirth: data.dateOfBirth || "",
-      pincode: data.pincode || "",
-      notes: data.notes || "",
-      specialOccasions: data.specialOccasions || [],
-    };
-
-    setCustomers((prev) => [newCustomer, ...prev]);
-    setShowAddCustomer(false);
+  // Add customer. Throws on failure, so AddCustomer keeps the form open.
+  const handleAddCustomer = async (data) => {
+    const res = await createCustomer(toApiPayload(data));
+    setCustomers((prev) => [toUiCustomer(res.data.data), ...prev]);
   };
 
-  // Open View Customer modal
+  // Customers already have fullName / city / state from toUiCustomer
   const handleViewClick = (customer) => {
-    const parts = (customer.location || "").split(",");
-
-    setViewingCustomer({
-      ...customer,
-      fullName: customer.name || "",
-      gender:
-        customer.gender === "Not specified" ? "" : customer.gender || "",
-      city: parts[0] ? parts[0].trim() : "",
-      state: parts.slice(1).join(",").trim(),
-      ageGroup:
-        customer.ageGroup === "Not specified" ? "" : customer.ageGroup || "",
-    });
+    setViewingCustomer(customer);
   };
 
-  // Open Edit Customer modal
   const handleEditClick = (customer) => {
-    setSelectedCustomer({
-      ...customer,
-
-      // Convert existing customer data into EditCustomer form fields
-      fullName: customer.name || "",
-      phone: customer.phone || "",
-      email: customer.email || "",
-      gender:
-        customer.gender === "Not specified"
-          ? ""
-          : customer.gender || "",
-
-      city: customer.location
-        ? customer.location.split(",")[0].trim()
-        : "",
-
-      state: customer.location
-        ? customer.location.split(",").slice(1).join(",").trim()
-        : "",
-
-      dateOfBirth: customer.dateOfBirth || "",
-      pincode: customer.pincode || "",
-      notes: customer.notes || "",
-      specialOccasions: customer.specialOccasions || [],
-    });
-
+    setSelectedCustomer(customer);
     setShowEditCustomer(true);
   };
 
-  // Save edited customer details
-  const handleEditCustomer = (data) => {
-    setCustomers((prev) =>
-      prev.map((customer) =>
-        customer.id === selectedCustomer.id
-          ? {
-              ...customer,
+  // Save edited customer. On error the modal stays open.
+  const handleEditCustomer = async (data) => {
+    try {
+      const res = await updateCustomer(
+        selectedCustomer.id,
+        toApiPayload(data)
+      );
+      const updated = toUiCustomer(res.data.data);
 
-              // Update customer information
-              name: data.fullName,
-              phone: data.phone,
-              email: data.email || "",
-              gender: data.gender || "Not specified",
-
-              location:
-                [data.city, data.state]
-                  .filter(Boolean)
-                  .join(", ") || "Not specified",
-
-              dateOfBirth: data.dateOfBirth || "",
-              pincode: data.pincode || "",
-              notes: data.notes || "",
-              specialOccasions: data.specialOccasions || [],
-            }
-          : customer
-      )
-    );
-
-    setShowEditCustomer(false);
-    setSelectedCustomer(null);
+      setCustomers((prev) =>
+        prev.map((c) => (c.id === updated.id ? updated : c))
+      );
+      setShowEditCustomer(false);
+      setSelectedCustomer(null);
+    } catch (err) {
+      window.alert(getErrorMessage(err, "Failed to update customer."));
+    }
   };
 
   // Statistics
@@ -400,6 +540,9 @@ function CustomerDetailsContent() {
           Showing {filtered.length} of {customers.length} customers
         </p>
 
+                {loading && <p className="cd-empty">Loading customers...</p>}
+        {loadError && <p className="cd-empty">{loadError}</p>}
+
         <div className="cd-grid">
           {filtered.map((c, i) => {
             const color = accents[i % accents.length];
@@ -483,7 +626,7 @@ function CustomerDetailsContent() {
           })}
         </div>
 
-        {filtered.length === 0 && (
+        {!loading && !loadError && filtered.length === 0 && (
           <p className="cd-empty">
             No customers match your filters.
           </p>

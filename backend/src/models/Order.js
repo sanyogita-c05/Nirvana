@@ -70,6 +70,13 @@ const orderSchema = new mongoose.Schema(
             required: true,
             index: true,
         },
+        
+        customerId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Customer",
+            default: null,
+            index: true,
+        },
 
         orderNumber: {
             type: String,

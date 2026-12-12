@@ -8,6 +8,7 @@ import notificationRoutes from "./routes/notification.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import licenseRoutes from "./routes/license.routes.js";
 import checkLicense from "./middleware/checkLicense.middleware.js";
+import customerRoutes from "./routes/customer.routes.js";
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/customers", customerRoutes);
 
 /*
 ------------------------------------

@@ -5,6 +5,7 @@ import ApiError from "../utils/api-error.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import generateSequence from "../utils/generateSequence.js";
 import { maybeCreateLowStockNotification } from "./product.controller.js";
+import { findOrCreateCustomer } from "../utils/customerSync.js";
 
 /*
 ----------------------------------------
@@ -329,6 +330,26 @@ export const createOrder = asyncHandler(async (req, res) => {
             source: source || "Other",
         });
 
+                // Link the order to a customer (created on their first order).
+        // The order is already saved, so a problem here must not fail it.
+        try {
+            const linkedCustomer = await findOrCreateCustomer(
+                req.user._id,
+                order.customer,
+                order.orderDate
+            );
+
+            if (linkedCustomer) {
+                await Order.updateOne(
+                    { _id: order._id },
+                    { $set: { customerId: linkedCustomer._id } }
+                );
+                order.customerId = linkedCustomer._id;
+            }
+        } catch (linkError) {
+            console.error("Could not link order to customer:", linkError);
+        }
+
         await notifyLowStock(orderItems, req.user._id).catch(console.error);
 
         return res.status(201).json(
@@ -486,8 +507,20 @@ export const updateOrder = asyncHandler(async (req, res) => {
                 : order.payment.amountPaid
         );
 
-        if (customer) {
+                if (customer) {
             order.customer = customer;
+
+            // Phone may have changed, so re-link to the right customer
+            try {
+                const linkedCustomer = await findOrCreateCustomer(
+                    req.user._id,
+                    customer,
+                    order.orderDate
+                );
+                order.customerId = linkedCustomer ? linkedCustomer._id : null;
+            } catch (linkError) {
+                console.error("Could not link order to customer:", linkError);
+            }
         }
 
         order.items = orderItems;

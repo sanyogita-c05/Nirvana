@@ -6,6 +6,7 @@ import {
   Star,
   AlertTriangle,
   Truck,
+  Gift,
   Bell,
   Search,
   Trash2,
@@ -30,6 +31,7 @@ const ICONS = {
   Star,
   AlertTriangle,
   Truck,
+  Gift,
 };
 
 const CATEGORY_COLOR = {
@@ -38,6 +40,7 @@ const CATEGORY_COLOR = {
   Reviews: "purple",
   Shipping: "blue",
   Inventory: "yellow",
+  Customers: "pink",
 };
 
 const TAG_CLASS = {

@@ -2,6 +2,7 @@ import Notification from "../models/Notification.js";
 import ApiResponse from "../utils/api-response.js";
 import ApiError from "../utils/api-error.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { checkOccasionReminders } from "../utils/occasionReminders.js";
 
 /*
 ----------------------------------------
@@ -10,6 +11,10 @@ Get All Notifications
 */
 
 export const getNotifications = asyncHandler(async (req, res) => {
+
+        // Create any due occasion reminders (runs at most once a day per user).
+    // A problem here shouldn't stop notifications from loading.
+    await checkOccasionReminders(req.user._id).catch(console.error);
 
     const notifications = await Notification.find({
         owner: req.user._id,

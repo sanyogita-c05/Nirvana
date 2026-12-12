@@ -15,14 +15,14 @@ const notificationSchema = new mongoose.Schema(
 
         type: {
             type: String,
-            enum: ["low_stock", "out_of_stock", "new_order"],  // extend as more triggers are built
+            enum: ["low_stock", "out_of_stock", "new_order","special_occasion"],  // extend as more triggers are built
             required: true,
             index: true,
         },
 
         icon: {
             type: String, // matches a key in Notifications.jsx's ICONS map
-            enum: ["Package", "CheckCircle2", "Star", "AlertTriangle", "Truck"],
+            enum: ["Package", "CheckCircle2", "Star", "AlertTriangle", "Truck", "Gift"],
             required: true,
         },
 
@@ -46,7 +46,7 @@ const notificationSchema = new mongoose.Schema(
 
         category: {
             type: String,
-            enum: ["Orders", "Payments", "Reviews", "Shipping", "Inventory"],
+            enum: ["Orders", "Payments", "Reviews", "Shipping", "Inventory","Customers"],
             required: true,
         },
 
@@ -58,6 +58,11 @@ const notificationSchema = new mongoose.Schema(
         relatedOrder: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Order",
+        },
+        
+        relatedCustomer: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Customer",
         },
 
         isRead: {

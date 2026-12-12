@@ -132,7 +132,8 @@ function AddCustomer({ onClose, onSave }) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) return;
@@ -140,14 +141,16 @@ function AddCustomer({ onClose, onSave }) {
     const customerData = {
       ...form,
       specialOccasions: occasions.map(({ id, ...occasion }) => occasion),
-      createdAt: new Date().toISOString(),
     };
 
-    if (onSave) {
-      onSave(customerData);
+    try {
+      await onSave?.(customerData);
+      onClose?.();
+    } catch (err) {
+      window.alert(
+        err.response?.data?.message || "Failed to save customer."
+      );
     }
-
-    onClose?.();
   };
 
   return (
