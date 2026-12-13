@@ -235,6 +235,38 @@ export const getCustomerById = asyncHandler(async (req, res) => {
 
 /*
 ----------------------------------------
+Find Customer By Phone (used to pre-fill the Create Order form)
+GET /api/customers/lookup?phone=...
+Returns null in `data` when there's no match, instead of a 404,
+since "not found" is a normal answer here.
+----------------------------------------
+*/
+
+export const getCustomerByPhone = asyncHandler(async (req, res) => {
+
+    const phone = normalizePhone(req.query.phone);
+
+    if (!PHONE_REGEX.test(phone)) {
+        throw new ApiError(400, "Enter a valid 10-digit mobile number.");
+    }
+
+    const customer = await Customer.findOne({
+        owner: req.user._id,
+        phone,
+        isActive: true,
+    });
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            customer,
+            customer ? "Customer found." : "No customer with this phone number."
+        )
+    );
+});
+
+/*
+----------------------------------------
 Update Customer
 Only the fields sent in the body are changed.
 ----------------------------------------

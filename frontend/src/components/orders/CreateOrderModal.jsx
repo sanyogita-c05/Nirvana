@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { createOrder } from "../../api/orderApi";
 import { getProducts } from "../../api/productApi";
+import { findCustomerByPhone } from "../../api/customerApi";
 
 // Customer contact rules. Keep these in sync with order.controller.js,
 // which enforces the same limits on the server.
@@ -74,6 +75,7 @@ function CreateOrderModal({ open, onClose, refreshOrders }) {
 
   const [form, setForm] = useState(emptyForm);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [customerNotice, setCustomerNotice] = useState("");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -83,6 +85,7 @@ function CreateOrderModal({ open, onClose, refreshOrders }) {
       // Start every new order with a blank form and today's date
       setForm(emptyForm());
       setFieldErrors({});
+      setCustomerNotice("");
       setError("");
       getProducts()
         .then((res) => setProducts(res.data.data))
@@ -97,9 +100,39 @@ function CreateOrderModal({ open, onClose, refreshOrders }) {
 
     setForm((prev) => ({ ...prev, [name]: value }));
 
+      if (name === "customerPhone") {
+      setCustomerNotice("");
+    }
+
     // Clear a field's error as soon as the user starts fixing it
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+    // If this phone belongs to a saved customer, fill in their details
+  const lookupCustomer = async (phone) => {
+    try {
+      const res = await findCustomerByPhone(phone.trim());
+      const found = res.data.data;
+
+      if (!found) {
+        setCustomerNotice("");
+        return;
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        customerName: found.name || prev.customerName,
+        customerEmail: found.email || prev.customerEmail,
+        customerCity: found.city || prev.customerCity,
+      }));
+
+      setFieldErrors((prev) => ({ ...prev, customerEmail: "" }));
+      setCustomerNotice(`Existing customer: ${found.name}. Details filled in.`);
+    } catch {
+      // Lookup is only a convenience; the order can still be entered by hand
+      setCustomerNotice("");
     }
   };
 
@@ -109,8 +142,17 @@ function CreateOrderModal({ open, onClose, refreshOrders }) {
     // Empty fields are caught by `required` when the form is submitted
     if (!value.trim()) return;
 
+    // if (name === "customerPhone") {
+    //   setFieldErrors((prev) => ({ ...prev, customerPhone: validatePhone(value) }));
+    // }
+
     if (name === "customerPhone") {
-      setFieldErrors((prev) => ({ ...prev, customerPhone: validatePhone(value) }));
+      const phoneError = validatePhone(value);
+      setFieldErrors((prev) => ({ ...prev, customerPhone: phoneError }));
+
+      if (!phoneError) {
+        lookupCustomer(value);
+      }
     }
 
     if (name === "customerEmail") {
@@ -201,6 +243,12 @@ function CreateOrderModal({ open, onClose, refreshOrders }) {
             />
             {fieldErrors.customerPhone && (
               <p style={fieldErrorStyle}>{fieldErrors.customerPhone}</p>
+            )}
+            
+            {customerNotice && (
+              <p style={{ color: "green", fontSize: 13, margin: "4px 0 0" }}>
+                {customerNotice}
+              </p>
             )}
           </div>
 

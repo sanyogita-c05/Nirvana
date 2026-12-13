@@ -13,6 +13,7 @@ import {
   Plus,
   FileSpreadsheet,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 // import { customers as customerData } from "../../data/customers";
 import {
@@ -363,6 +364,60 @@ function CustomerDetailsContent() {
     }
   };
 
+    // Download the customers currently shown (search + filters apply),
+  // as a CSV that opens in Excel, same as the Orders export.
+  const handleExport = () => {
+    if (filtered.length === 0) {
+      toast.error("There are no customers to download yet.");
+      return;
+    }
+
+    const formatDate = (value) =>
+      value ? new Date(value).toLocaleDateString("en-IN") : "";
+
+    const headers = [
+      "Name", "Phone", "Email", "Gender", "Date of Birth", "Age Group",
+      "City", "State", "Pincode", "Special Occasions", "Notes", "Customer Since",
+    ];
+
+    const rows = filtered.map((c) => [
+      c.name || "",
+      c.phone || "",
+      c.email || "",
+      c.gender || "",
+      formatDate(c.dateOfBirth),
+      c.ageGroup || "",
+      c.city || "",
+      c.state || "",
+      c.pincode || "",
+      (c.specialOccasions || [])
+        .map((o) => `${o.name}: ${formatDate(o.date)}`)
+        .join(" | "),
+      c.notes || "",
+      c.since || "",
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+      )
+      .join("\n");
+
+    // \uFEFF tells Excel the file is UTF-8, so names in Hindi/Marathi
+    // and characters like ₹ show correctly
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `customers-${new Date().toISOString().split("T")[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+
+    toast.success("Your customer list has been downloaded. Check your Downloads folder.");
+  };
+
   // Statistics
   const stats = [
     {
@@ -414,11 +469,7 @@ function CustomerDetailsContent() {
           <button
             className="cd-export-btn"
             type="button"
-            onClick={() =>
-              window.alert(
-                "Export functionality will be connected soon."
-              )
-            }
+            onClick={handleExport}
           >
             <FileSpreadsheet size={18} />
             Export Sheet

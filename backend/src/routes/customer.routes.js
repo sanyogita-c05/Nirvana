@@ -8,6 +8,7 @@ import {
     getCustomerById,
     updateCustomer,
     deleteCustomer,
+    getCustomerByPhone,
 } from "../controllers/customer.controller.js";
 
 const router = express.Router();
@@ -22,6 +23,8 @@ router
         protect,
         getAllCustomers
     );
+
+router.get("/lookup", protect, getCustomerByPhone);
 
 router
     .route("/:id")
